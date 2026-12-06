@@ -49,3 +49,6 @@ __pycache__/
 
 # 부하 테스트 결과 원본(요약은 docs/evidence에 옮겨 적음)
 results/
+
+# 편집기 설정
+.vscode/

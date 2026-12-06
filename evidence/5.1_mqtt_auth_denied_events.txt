@@ -1,0 +1,8 @@
+time,epoch,link,host,event,detail,gap_s
+02:51:13,1796579473.767,0,***,connect_refused,Not authorized,
+02:51:13,1796579473.767,0,***,disconnected,Unspecified error,
+02:51:14,1796579474.786,0,***,connect_refused,Not authorized,
+02:51:14,1796579474.786,0,***,disconnected,Unspecified error,
+02:51:16,1796579476.802,0,***,connect_refused,Not authorized,
+02:51:16,1796579476.802,0,***,disconnected,Unspecified error,
+02:51:18,1796579478.761,0,***,connect_timeout,***,

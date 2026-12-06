@@ -20,7 +20,8 @@ source config/inventory.env
 source config/.env
 
 KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519}"
-SSH_BASE=(-i "$KEY" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15)
+VM_MTU="${VM_MTU:-1400}"   # 0이면 MTU 조정 안 함
+SSH_BASE=(-i "$KEY" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -o ServerAliveInterval=15)
 JUMP=(-J "$SSH_USER@$BASTION")
 
 ssh_to() {  # ssh_to <사설IP 또는 bastion> <명령>
@@ -37,11 +38,41 @@ push() {  # push <host> <경로...> : 저장소 일부를 ~/fleet 아래로 복�
   tar czf - "$@" | ssh_to "$host" "mkdir -p ~/fleet && tar xzf - -C ~/fleet"
 }
 
+fix_mtu() {  # 학교 클라우드 경로에서 1500바이트 패킷이 막혀 큰 다운로드가 멈추는 문제(TLS handshake timeout) 대응
+  # NIC MTU를 낮추고, 컨테이너·빌드 트래픽도 TCP MSS를 줄이도록 설정. 재부팅 후에도 유지되게 systemd 서비스로 등록
+  ssh_to "$1" "set -e
+    nic=\$(ip route show default | awk '{print \$5; exit}')
+    sudo tee /etc/systemd/system/fleet-mtu.service >/dev/null <<UNIT
+[Unit]
+Description=Lower MTU and clamp TCP MSS (cloud path MTU issue)
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/ip link set \$nic mtu $VM_MTU
+ExecStart=/bin/sh -c 'iptables -t mangle -C POSTROUTING -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || iptables -t mangle -A POSTROUTING -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu'
+[Install]
+WantedBy=multi-user.target
+UNIT
+    sudo systemctl daemon-reload
+    sudo systemctl enable fleet-mtu.service >/dev/null 2>&1
+    sudo systemctl restart fleet-mtu.service
+    echo \"[MTU] \$nic \$(cat /sys/class/net/\$nic/mtu)\""
+}
+
 ensure_docker() {
-  ssh_to "$1" 'command -v docker >/dev/null && docker compose version >/dev/null 2>&1 || {
-      echo "[docker 설치]"; sudo apt-get update -qq &&
-      sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose-v2 chrony; }
-    sudo systemctl enable --now docker >/dev/null 2>&1 || true'
+  [ "$VM_MTU" = "0" ] || fix_mtu "$1"
+  # 새로 만든 VM은 cloud-init이 apt로 Docker를 설치하는 중일 수 있으므로, 끝날 때까지 기다린 뒤 확인
+  ssh_to "$1" 'set -e
+    if command -v cloud-init >/dev/null; then echo "[cloud-init 끝날 때까지 대기]"; sudo cloud-init status --wait >/dev/null 2>&1 || true; fi
+    if ! (command -v docker >/dev/null && docker compose version >/dev/null 2>&1); then
+      echo "[docker 설치]"
+      sudo apt-get -o DPkg::Lock::Timeout=600 update -qq
+      sudo DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 install -y -qq docker.io docker-compose-v2 chrony
+    fi
+    sudo systemctl enable --now docker >/dev/null 2>&1 || true
+    command -v docker >/dev/null || { echo "[docker 설치 실패] 위 apt 오류를 확인하세요"; exit 1; }'
 }
 
 prepare_data_disk() {  # DB 데이터 디스크를 /srv/pgdata에 포맷·마운트 (이미 되어 있으면 건너뜀)
@@ -144,6 +175,9 @@ check() {
   done
   printf '%-10s ' "LB"; ssh_to "$MONITORING_IP" "curl -s -m 3 http://$LB_IP:8080/health || echo '응답없음 (VPC 내부에서 LB 공인 IP로 못 갈 수 있음. 본인 PC에서 curl http://<LB_IP>:8080/health 로 확인)'"; echo
 }
+
+# 배스천(monitoring)을 거쳐 다른 VM으로 SSH할 때도 큰 패킷이 막힐 수 있어 배스천 MTU부터 맞춥니다
+if [ "$VM_MTU" != "0" ] && [ "${1:-all}" != "check" ]; then echo "=== 배스천 MTU ==="; fix_mtu bastion; fi
 
 case "${1:-all}" in
   db) deploy_db ;;
