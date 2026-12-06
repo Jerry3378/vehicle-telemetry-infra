@@ -1,0 +1,30 @@
+# 4단계 실제 클라우드 apply 중 만난 오류 원문 (2026-12-07 01:07~01:50 KST, Git Bash)
+# 계정명·리소스 ID·공인 IP는 지움. ai-log "AI가 틀린 사례"와 리포트 4.4·2.2·2.4 근거.
+
+## 1) anti-affinity 그룹: 학생 계정 API 차단 (01:07)
+Error: CloudStack API error 432 (CSExceptionErrorCode: 9999): The API [listAffinityGroups] does not exist
+or is not available for the account Account [{"accountName":"<가림>", ...}].
+  with cloudstack_affinity_group.broker, on compute.tf line 19
+→ 조치: enable_anti_affinity 변수(기본 false) 추가, 그룹 생성 안 함. 이미 만들어진 그룹 2개는 terraform state rm.
+
+## 2) 옛 예시값 (01:07)
+Error: Error retrieving ID of zone zone1: No match found for zone1
+→ 원인: PC 사본이 12/5 zip(예시값 zone1, Ubuntu-22.04, "Medium Instance"). tfvars를 DKU, Ubuntu_24.04, Medium으로 수정.
+
+## 3) provider 0.7.0 crash (01:18)
+Error: Plugin did not respond
+panic: runtime error: invalid memory address or nil pointer dereference
+github.com/terraform-providers/terraform-provider-cloudstack/cloudstack.resourceCloudStackLoadBalancerRuleRead(...)
+        resource_cloudstack_loadbalancer_rule.go:274
+resourceCloudStackLoadBalancerRuleCreate(...)  resource_cloudstack_loadbalancer_rule.go:204
+Error: The terraform-provider-cloudstack.exe plugin crashed!
+real    1m41.640s
+→ 원인(소스 확인): 0.7.0의 LB 규칙 Read가 listAutoScaleVmGroups를 호출, 학생 계정은 이 API도 차단 → 결과 nil을 그대로 사용.
+→ 조치: 기존 자원 terraform destroy 후, provider를 강의 자료 기준 "~> 0.5.0"으로 고정
+   (0.5.0에 맞춰 ACL을 cloudstack_network_acl_rule + ports 목록으로, LB cidrlist 제거). 재apply 성공(24 added, 1m17s).
+
+## 4) SSH timeout: VPN NAT (01:48)
+ssh: connect to host <관리 공인 IP> port 22: Connection timed out
+(내 VPN 주소 10.8.0.3 은 허용 대역 10.8.0.0/16 안)
+→ 원인: 학교 VPN이 클라우드로 보낼 때 출발지를 내부망 10.0.x.x로 바꿈(NAT). ACL이 10.8.0.0/16만 허용해 차단.
+→ 조치: admin/client_cidr_blocks에 10.0.0.0/16 추가 → `ssh ... hostname` 결과 monitoring (접속 성공).

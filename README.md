@@ -1,7 +1,7 @@
 # FleetPulse — 차량 텔레메트리 수집 인프라 (인프라 설계 및 구축 최종 과제)
 
 > 단국대학교 컴퓨터공학과 · 인프라 설계 및 구축 · 2026학년도 2학기 · 개인 과제
-> 공개 저장소: (GitHub 주소, 기재 시 +2점)
+> 공개 저장소: https://github.com/Jerry3378/vehicle-telemetry-infra
 > 시연 영상: (링크, 권장)
 > **처음 실행한다면 [docs/GUIDE.md](docs/GUIDE.md)부터** (단계별 클릭·명령·성공 확인, 진행률 표)
 
