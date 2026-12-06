@@ -1,0 +1,13 @@
+#cloud-config
+# 공통 부트스트랩: Docker + Compose 설치. 템플릿에 cloud-init이 없어도 되도록
+# scripts/deploy.sh가 같은 작업을 SSH로 한 번 더 확인합니다(멱등).
+# 비밀번호·토큰은 여기에 넣지 않습니다 (user_data는 VM 안에서 메타데이터로 읽을 수 있음).
+hostname: ${hostname}
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - chrony
+runcmd:
+  - systemctl enable --now docker chrony
+  - "id ubuntu >/dev/null 2>&1 && usermod -aG docker ubuntu || true"

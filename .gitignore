@@ -1,0 +1,51 @@
+# ── Terraform: state·플러그인·실제 변수값 (제출/커밋 금지) ──
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+plan.json
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# 실제 값이 담긴 tfvars는 제외하고, 예시 파일만 허용
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# ── 시크릿 ──
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+kubeconfig
+*.kubeconfig
+.kube/
+*-openrc.sh
+clouds.yaml
+cloudstack.env
+config/inventory.env
+config/.env.bak.*
+credentials
+credentials.json
+
+# ── 기타 ──
+node_modules/
+__pycache__/
+.venv/
+.DS_Store
+*.log
+
+# 부하 테스트 결과 원본(요약은 docs/evidence에 옮겨 적음)
+results/

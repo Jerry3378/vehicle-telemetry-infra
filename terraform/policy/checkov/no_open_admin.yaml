@@ -1,0 +1,10 @@
+metadata:
+  id: "CKV2_CUSTOM_1"
+  name: "LB 공인 IP로 SSH(22)를 노출하지 않는다 (SSH는 관리 IP 포트포워딩 + ACL로만)"
+  category: "NETWORKING"
+definition:
+  cond_type: "attribute"
+  resource_types: ["cloudstack_loadbalancer_rule"]
+  attribute: "public_port"
+  operator: "not_equals"
+  value: 22

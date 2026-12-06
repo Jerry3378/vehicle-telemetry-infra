@@ -1,0 +1,9 @@
+metadata:
+  id: "CKV2_CUSTOM_2"
+  name: "VM에 tags가 있어야 한다 (Project, Environment, Owner는 Conftest로 값까지 검사)"
+  category: "GENERAL_SECURITY"
+definition:
+  cond_type: "attribute"
+  resource_types: ["cloudstack_instance"]
+  attribute: "tags"
+  operator: "exists"

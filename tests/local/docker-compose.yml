@@ -1,0 +1,67 @@
+# 클라우드에 올리기 전에 본인 PC(또는 아무 Linux)에서 전체 흐름을 확인하는 로컬 구성
+#   cp ../../config/.env.example ../../config/.env   (또는 bash scripts/gen-secrets.sh)
+#   docker compose --env-file ../../config/.env up -d --build
+#   docker compose --env-file ../../config/.env run --rm simulator --hosts broker-1,broker-2 --vehicles 200 --connections 10 --duration 60
+# 브로커 2대 + 수집기 2대 + PostgreSQL 1대. LB 대신 시뮬레이터가 브로커 목록을 돌아가며 접속합니다.
+x-collector: &collector
+  build: ../../app/collector
+  image: fleet/collector:local
+  restart: unless-stopped
+  environment: &collector-env
+    MQTT_USER: ${COLLECTOR_USER}
+    MQTT_PASS: ${COLLECTOR_PASS}
+    DB_DSN: postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
+
+x-broker: &broker
+  image: eclipse-mosquitto:2.0.20
+  restart: unless-stopped
+  entrypoint: ["/bin/sh", "/mosquitto/config/start.sh"]
+  environment:
+    DEVICE_USER: ${DEVICE_USER}
+    DEVICE_PASS: ${DEVICE_PASS}
+    COLLECTOR_USER: ${COLLECTOR_USER}
+    COLLECTOR_PASS: ${COLLECTOR_PASS}
+  volumes:
+    - ../../config/broker/mosquitto:/mosquitto/config:ro
+
+services:
+  db:
+    image: postgres:16.6
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD}
+    volumes:
+      - ../../config/db/initdb:/docker-entrypoint-initdb.d:ro
+    ports: ["127.0.0.1:5432:5432"]
+
+  broker-1: *broker
+  broker-2: *broker
+
+  collector-1:
+    <<: *collector
+    environment:
+      <<: *collector-env
+      NODE_NAME: broker-1
+      MQTT_HOST: broker-1
+    ports: ["127.0.0.1:8081:8080"]
+
+  collector-2:
+    <<: *collector
+    environment:
+      <<: *collector-env
+      NODE_NAME: broker-2
+      MQTT_HOST: broker-2
+    ports: ["127.0.0.1:8082:8080"]
+
+  simulator:
+    build: ../../app/simulator
+    image: fleet/simulator:local
+    profiles: ["tools"]
+    environment:
+      MQTT_USER: ${DEVICE_USER}
+      MQTT_PASS: ${DEVICE_PASS}
+    volumes:
+      - ./results:/app/results
+    user: "0"

@@ -1,0 +1,52 @@
+# 브로커 VM (broker-1, broker-2): Mosquitto + 수집기 + node_exporter
+# 실행: cd ~/fleet/config/broker && docker compose --env-file ../.env --env-file host.env up -d --build
+# host.env(NODE_NAME, DB_DSN)는 scripts/deploy.sh가 VM마다 만듭니다.
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/mosquitto/config/start.sh"]
+    environment:
+      DEVICE_USER: ${DEVICE_USER}
+      DEVICE_PASS: ${DEVICE_PASS}
+      COLLECTOR_USER: ${COLLECTOR_USER}
+      COLLECTOR_PASS: ${COLLECTOR_PASS}
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto:/mosquitto/config:ro
+      - mosquitto-data:/mosquitto/data
+    ulimits:
+      nofile: 65536
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+  collector:
+    build: ../../app/collector
+    image: fleet/collector:local
+    restart: unless-stopped
+    depends_on: [mosquitto]
+    environment:
+      NODE_NAME: ${NODE_NAME}
+      MQTT_HOST: mosquitto
+      MQTT_USER: ${COLLECTOR_USER}
+      MQTT_PASS: ${COLLECTOR_PASS}
+      DB_DSN: ${DB_DSN}
+    ports:
+      - "8080:8080"
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    restart: unless-stopped
+    network_mode: host
+    pid: host
+    command: ["--path.rootfs=/host"]
+    volumes:
+      - /:/host:ro,rslave
+
+volumes:
+  mosquitto-data:

@@ -1,0 +1,10 @@
+# Checkov 설정. 실행: checkov -d . --config-file .checkov.yaml
+# Checkov에는 CloudStack 기본 검사가 없어서 policy/checkov/의 사용자 정의 정책(3개)으로 검사합니다.
+# 값까지 보는 검사(0.0.0.0/0 관리 포트, 태그 값, offering 상한)는 Conftest(plan.json)로 합니다.
+framework:
+  - terraform
+external-checks-dir:
+  - policy/checkov
+compact: true
+# 조치하지 않은 항목은 사유와 함께 여기에 적고 리포트에도 남깁니다.
+skip-check: []

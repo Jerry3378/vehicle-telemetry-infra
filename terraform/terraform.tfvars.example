@@ -1,0 +1,62 @@
+# 이 파일을 terraform.tfvars로 복사해 실제 값을 넣으세요. terraform.tfvars는 .gitignore로 제외됩니다.
+#   cp terraform.tfvars.example terraform.tfvars
+# API 키는 여기에 넣지 않습니다. CLOUDSTACK_API_URL / CLOUDSTACK_API_KEY / CLOUDSTACK_SECRET_KEY 환경 변수로 주입합니다.
+# 이름(zone, template, offering)은 콘솔에서 보이는 이름 그대로 넣습니다.
+
+project_name = "fleetpulse" # 실제 회사·서비스명과 겹치지 않게
+environment  = "dev"
+owner        = "your-nickname"
+
+zone     = "zone1"            # 콘솔 > Zones
+template = "Ubuntu-22.04"     # 콘솔 > Images > Templates
+ssh_user = "ubuntu"
+ssh_public_key = "ssh-ed25519 AAAA... (공개키만)"
+
+vpc_offering          = "Default VPC offering"
+tier_network_offering = "DefaultIsolatedNetworkOfferingForVpcNetworks"
+vpc_cidr              = "10.10.0.0/16"
+tier_cidrs = {
+  app  = "10.10.1.0/24"
+  data = "10.10.2.0/24"
+  mgmt = "10.10.3.0/24"
+}
+
+admin_cidr_blocks  = ["10.8.0.0/16"] # 관리자 SSH·Grafana 허용 대역: VPN에서 받은 IP 대역 (예시값)
+client_cidr_blocks = ["10.8.0.0/16"] # 장치·시뮬레이터 대역 (예시값)
+restrict_egress    = false           # S4 개선 후 true
+s4_lab_c2_port     = null            # S4 재현할 때만 8443, 끝나면 null
+
+lb_algorithm = "leastconn"
+
+# ── 프로필 B (권장): 12/5 증설 후 한도 vCPU 24, 메모리 48GiB ──
+#   VM 6대: broker×2 + db + db-replica + monitoring + loadgen (2×6 = vCPU 12, 24GiB, 볼륨 8개)
+service_offerings = {
+  broker     = "Medium Instance" # 2 vCPU / 4GiB 정도 (콘솔의 실제 이름으로)
+  db         = "Medium Instance"
+  monitoring = "Medium Instance"
+  loadgen    = "Medium Instance"
+}
+root_disk_size_gb = {} # 템플릿 기본 크기 사용. 줄일 수는 없고 늘릴 때만 숫자 입력
+broker_count      = 2  # S1 개선 측정 때 3
+enable_db_replica = true
+enable_loadgen    = true
+
+# ── 프로필 A (최소): 스토리지·볼륨 한도가 부족할 때 ──
+#   VM 4대 (vCPU 6, 12GiB, 볼륨 5개). 시뮬레이터는 본인 PC에서 실행
+# service_offerings = {
+#   broker     = "Small Instance"
+#   db         = "Medium Instance"
+#   monitoring = "Medium Instance"
+#   loadgen    = "Small Instance"
+# }
+# enable_db_replica = false
+# enable_loadgen    = false
+
+anti_affinity_type = "host anti-affinity" # 배치 실패 시 "non-strict host anti-affinity"
+
+db_disk_offering = "Custom" # 콘솔 > Disk offerings. 고정 크기 offering이면 db_disk_size_gb = null
+db_disk_size_gb  = 10
+
+extra_tags = {
+  Course = "infra-design-2026-2"
+}

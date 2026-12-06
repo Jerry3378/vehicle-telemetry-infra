@@ -1,0 +1,15 @@
+# 부하 발생기 VM(enable_loadgen=true) 또는 본인 PC에서 시뮬레이터 실행
+#   docker compose --env-file ../.env run --rm simulator --hosts <LB_IP> --vehicles 1000 --connections 50 --duration 600
+services:
+  simulator:
+    build: ../../app/simulator
+    image: fleet/simulator:local
+    network_mode: host
+    environment:
+      MQTT_USER: ${DEVICE_USER}
+      MQTT_PASS: ${DEVICE_PASS}
+    volumes:
+      - ./results:/app/results
+    user: "0"
+    command: ["--metrics-port", "9102", "--out", "/app/results"]
+

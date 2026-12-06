@@ -1,0 +1,10 @@
+# gitleaks 설정: 기본 규칙 + S4 연습용 가짜 시크릿 파일만 예외
+[extend]
+useDefault = true
+
+[allowlist]
+description = "S4 재현용 가짜(DUMMY) 값과 예시 파일"
+paths = [
+  '''scenarios/s4/leaked\.env\.sample''',
+  '''config/\.env\.example''',
+]

@@ -1,0 +1,10 @@
+metadata:
+  id: "CKV2_CUSTOM_3"
+  name: "VM은 expunge=true (destroy 후 볼륨·스토리지 한도가 즉시 반환되어 재현 가능)"
+  category: "GENERAL_SECURITY"
+definition:
+  cond_type: "attribute"
+  resource_types: ["cloudstack_instance"]
+  attribute: "expunge"
+  operator: "equals"
+  value: true

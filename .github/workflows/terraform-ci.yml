@@ -1,0 +1,68 @@
+# push·PR마다 fmt, validate, 정적 분석, 시크릿 스캔을 자동 실행합니다.
+# Solid Cloud(CloudStack)는 VPN 안에 있어 GitHub 러너에서 plan/apply를 할 수 없습니다.
+# 대신 가짜 provider로 구성 로직을 검사하는 terraform test와 정책 자체 시험(conftest verify)을 돌립니다.
+# plan·apply·conftest는 VPN에 연결한 본인 PC에서 실행합니다 (안내서 2장 허용 방식).
+name: terraform-ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive
+
+      - name: terraform validate
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+      - name: terraform test (mock provider)
+        run: terraform test
+
+      - uses: terraform-linters/setup-tflint@v4
+      - name: tflint
+        run: |
+          tflint --init
+          tflint --recursive
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: checkov (기본 + 사용자 정의 정책)
+        run: |
+          pip install checkov
+          checkov -d . --config-file .checkov.yaml
+
+      - name: conftest verify (Policy as Code 자체 시험)
+        run: |
+          curl -sSL https://github.com/open-policy-agent/conftest/releases/download/v0.56.0/conftest_0.56.0_Linux_x86_64.tar.gz | tar xz conftest
+          ./conftest verify --policy policy/
+
+      - name: python 문법 검사 (app/)
+        working-directory: .
+        run: python -m py_compile app/collector/collector.py app/simulator/simulator.py
+
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

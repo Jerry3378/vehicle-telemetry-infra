@@ -1,0 +1,35 @@
+# DB 복제 VM (enable_db_replica=true): PostgreSQL 스트리밍 복제 + exporter
+services:
+  db:
+    image: postgres:16.6
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/replica-entrypoint.sh"]
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD}
+      PRIMARY_HOST: ${PRIMARY_HOST}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - /srv/pgdata/data:/var/lib/postgresql/data
+      - ./replica-entrypoint.sh:/replica-entrypoint.sh:ro
+    shm_size: 256m
+
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.16.0
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_NAME: postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}?sslmode=disable
+    ports:
+      - "9187:9187"
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    restart: unless-stopped
+    network_mode: host
+    pid: host
+    command: ["--path.rootfs=/host"]
+    volumes:
+      - /:/host:ro,rslave

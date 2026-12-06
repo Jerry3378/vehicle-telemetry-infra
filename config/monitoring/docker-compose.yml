@@ -1,0 +1,53 @@
+# 모니터링 VM: Prometheus + Grafana + node_exporter (배스천 겸용)
+# Prometheus(9090)는 밖에 열지 않습니다. 보려면: ssh -L 9090:localhost:9090 <관리 IP>
+services:
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-lifecycle
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prom-data:/prometheus
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    restart: unless-stopped
+    network_mode: host
+    pid: host
+    command: ["--path.rootfs=/host"]
+    volumes:
+      - /:/host:ro,rslave
+
+  # S4 재현용 "모의 외부 서버"(본인 VM). 실제 공격 도구 아님. 받은 데이터를 로그로만 남김.
+  #   docker compose --profile s4 up -d fake-c2   (terraform: s4_lab_c2_port = 8443)
+  fake-c2:
+    profiles: ["s4"]
+    image: alpine:3.20
+    restart: unless-stopped
+    ports:
+      - "8443:8443"
+    command: ["sh", "-c", "while true; do nc -l -p 8443 | head -c 4096; echo \" <- received at $$(date -u +%FT%TZ)\"; done"]
+
+volumes:
+  prom-data:
+  grafana-data:

@@ -1,0 +1,8 @@
+# 장치 계정: 텔레메트리 토픽에 쓰기만
+user device
+topic write vehicles/+/telemetry
+
+# 수집기 계정: 텔레메트리 읽기 + 브로커 상태($SYS) 읽기
+user collector
+topic read vehicles/+/telemetry
+topic read $SYS/#

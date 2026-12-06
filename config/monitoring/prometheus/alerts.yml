@@ -1,0 +1,51 @@
+# SLO와 시나리오 탐지용 경보 (Prometheus > Alerts 화면에서 확인, 캡처는 evidence/)
+groups:
+  - name: telemetry-slo
+    rules:
+      - alert: CollectorDown
+        expr: up{job="collector"} == 0
+        for: 10s
+        labels: { severity: critical }
+        annotations:
+          summary: "브로커/수집기 {{ $labels.instance }} 응답 없음 (S1)"
+
+      - alert: IngestLatencyP95High
+        expr: histogram_quantile(0.95, sum(rate(telemetry_ingest_latency_seconds_bucket[1m])) by (le)) > 2
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "수집 지연 p95가 SLO(2초)를 넘음"
+
+      - alert: IngestRateDropped
+        expr: sum(rate(telemetry_rows_inserted_total[1m])) < 0.5 * sum(rate(sim_published_total[1m]))
+        for: 30s
+        labels: { severity: warning }
+        annotations:
+          summary: "저장 처리량이 전송량의 절반 아래로 떨어짐"
+
+      - alert: DbWriteErrors
+        expr: sum(increase(telemetry_db_errors_total[1m])) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "DB 쓰기 실패 발생"
+
+      - alert: BrokerClientsSpike
+        expr: max(mqtt_broker_clients_connected) > 1.5 * max(mqtt_broker_clients_connected offset 10m) and max(mqtt_broker_clients_connected) > 10
+        for: 30s
+        labels: { severity: warning }
+        annotations:
+          summary: "브로커 접속 수 급증 (유출 계정 악용 의심, S4)"
+
+      - alert: NodeHighCpu
+        expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[1m]))) > 85
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.instance }} CPU 85% 초과 (병목 후보)"
+
+      - alert: ReplicaLagHigh
+        expr: pg_replication_lag_seconds > 60
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "DB 복제 지연 60초 초과 (RPO 위험)"

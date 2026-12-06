@@ -1,0 +1,69 @@
+# DB VM: PostgreSQL 주 + 5분 주기 백업 + exporter
+# 데이터는 Terraform이 붙인 별도 디스크(/srv/pgdata)에 저장됩니다.
+services:
+  db:
+    image: postgres:16.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD}
+      DATA_TIER_CIDR: ${DATA_TIER_CIDR:-10.10.2.0/24}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=5
+      - -c
+      - wal_keep_size=1GB
+      - -c
+      - hot_standby=on
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - max_connections=100
+    ports:
+      - "5432:5432"
+    volumes:
+      - /srv/pgdata/data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      retries: 10
+
+  backup:
+    image: postgres:16.6
+    restart: unless-stopped
+    depends_on: [db]
+    entrypoint: ["/bin/sh", "/backup.sh"]
+    environment:
+      PGUSER: ${DB_USER}
+      PGPASSWORD: ${DB_PASSWORD}
+      PGDATABASE: ${DB_NAME}
+      BACKUP_INTERVAL: ${BACKUP_INTERVAL:-300}
+      BACKUP_KEEP: ${BACKUP_KEEP:-48}
+    volumes:
+      - ./backup.sh:/backup.sh:ro
+      - /srv/pgdata/backup:/backup
+
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.16.0
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_NAME: postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}?sslmode=disable
+    ports:
+      - "9187:9187"
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    restart: unless-stopped
+    network_mode: host
+    pid: host
+    command: ["--path.rootfs=/host"]
+    volumes:
+      - /:/host:ro,rslave
