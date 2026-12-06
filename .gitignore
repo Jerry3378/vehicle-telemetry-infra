@@ -52,3 +52,4 @@ results/
 
 # 편집기 설정
 .vscode/
+.tools/
