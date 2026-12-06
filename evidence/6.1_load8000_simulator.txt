@@ -1,0 +1,10 @@
+# 6.1 피크 찾기 8,000 msg/s 목표 (loadgen VM -> LB, 차량 8000대, 연결 400, 300초, QoS1) - 한계 초과
+# 실행: 2026-12-07 03:33~03:38 KST
+# 중간에 브로커가 연결을 끊음(ConnectionResetError: [Errno 104] Connection reset by peer) -> 6.1_load8000_error.png
+=== 요약 ===
+run_id            : load8000
+보낸 메시지       : 2134953
+PUBACK 받은 메시지: 1654590 (77.500%)
+평균 처리량       : 6787.4 msg/s
+재접속            : 499회, 최대 152.26s, p95 96.09s
+결과 파일         : /app/results/run_load8000_series.csv, /app/results/run_load8000_events.csv

@@ -3,7 +3,6 @@
 > 단국대학교 컴퓨터공학과 · 인프라 설계 및 구축 · 2026학년도 2학기 · 개인 과제
 > 공개 저장소: https://github.com/Jerry3378/vehicle-telemetry-infra
 > 시연 영상: (링크, 권장)
-> **처음 실행한다면 [docs/GUIDE.md](docs/GUIDE.md)부터** (단계별 클릭·명령·성공 확인, 진행률 표)
 
 ## 한 줄 소개
 소규모 차량 운영사(렌터카·배송 차량 수백~수천 대)가 차량 상태(속도, 위치, 배터리, 냉각수 온도, 고장 코드)를
@@ -46,7 +45,7 @@ MQTT로 모으고 조회할 수 있게 하는 수집 백엔드입니다. 실제 
 
 로컬 Docker 리허설(클라우드 아님): 2,000 msg/s 유실 0, 브로커 1대 정지 시 재접속 최대 2.03초·유실 0 → [tests/load/README.md](tests/load/README.md)
 
-## 실행 방법 (요약, 자세한 건 GUIDE.md)
+## 실행 방법
 ```bash
 # Solid Cloud VPN 연결 + API 키를 환경 변수로 (cloudstack.env, 커밋 금지)
 source cloudstack.env
@@ -63,7 +62,7 @@ bash scripts/gen-secrets.sh && bash scripts/deploy.sh all
 ```
 ├─ README.md          소개, 구성도, 주요 수치, 실행 방법
 ├─ CLAUDE.md          AI 작업 지침 (AI 활용 사전 설계)
-├─ docs/              REPORT.md, REPORT.pdf, GUIDE.md(실행 가이드), images/
+├─ docs/              REPORT.md, REPORT.pdf, images/
 ├─ terraform/         인프라 코드 (VPC·ACL·VM·LB), tests/(mock provider 테스트), policy/(Policy as Code)
 ├─ app/               collector(수집기·API), simulator(가상 차량 부하 발생기)
 ├─ config/            broker(Mosquitto), db, db-replica, monitoring(Prometheus·Grafana), loadgen

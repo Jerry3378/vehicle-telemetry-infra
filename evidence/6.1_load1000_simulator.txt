@@ -1,0 +1,9 @@
+# 6.1 목표 부하 1,000 msg/s (loadgen VM -> LB, 차량 1000대, 연결 50, 600초, QoS1)
+# 실행: 2026-12-07 03:07~03:17 KST
+=== 요약 ===
+run_id            : load1000
+보낸 메시지       : 600332
+PUBACK 받은 메시지: 600332 (100.000%)
+평균 처리량       : 999.9 msg/s
+결과 파일         : /app/results/run_load1000_series.csv, /app/results/run_load1000_events.csv
+DB 유실 확인      : tests/load/check_loss.sql 에 run_id를 넣어 실행

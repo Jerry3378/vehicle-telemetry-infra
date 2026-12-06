@@ -53,3 +53,11 @@ results/
 # 편집기 설정
 .vscode/
 .tools/
+
+# AI와 작업하며 만든 개인 메모·진행 가이드 (제출물 아님, 저장소에 올리지 않음)
+docs/HANDOFF.md
+docs/GUIDE.md
+HANDOFF.md
+pc-sync/
+.claude/
+CLAUDE.local.md

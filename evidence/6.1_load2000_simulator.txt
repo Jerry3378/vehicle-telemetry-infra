@@ -1,0 +1,8 @@
+# 6.1 피크 찾기 2,000 msg/s (loadgen VM -> LB, 차량 2000대, 연결 100, 300초, QoS1)
+# 실행: 2026-12-07 03:21~03:26 KST
+=== 요약 ===
+run_id            : load2000
+보낸 메시지       : 600619
+PUBACK 받은 메시지: 600619 (100.000%)
+평균 처리량       : 1999.9 msg/s
+결과 파일         : /app/results/run_load2000_series.csv, /app/results/run_load2000_events.csv
