@@ -39,8 +39,8 @@ resource "cloudstack_loadbalancer_rule" "broker" {
   protocol      = "tcp"
   public_port   = each.value
   private_port  = each.value
-  cidrlist      = var.client_cidr_blocks
-  member_ids    = [for k, _ in local.brokers : cloudstack_instance.vm[k].id]
+  # cidrlist(출발지 제한)는 provider 0.5.x에 없음 → app 티어 ACL(1883·8080은 client_cidr_blocks·VPC만)이 같은 역할
+  member_ids = [for k, _ in local.brokers : cloudstack_instance.vm[k].id]
 }
 
 resource "cloudstack_port_forward" "mgmt" {

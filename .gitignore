@@ -1,4 +1,4 @@
-# ── Terraform: state·플러그인·실제 변수값 (제출/커밋 금지) ──
+# Terraform: state,플러그인,실제 변수값 (제출/커밋 금지)
 .terraform/
 *.tfstate
 *.tfstate.*
@@ -19,7 +19,7 @@ terraform.rc
 *.tfvars.json
 !*.tfvars.example
 
-# ── 시크릿 ──
+# 시크릿 
 .env
 .env.*
 !.env.example
@@ -40,7 +40,7 @@ config/.env.bak.*
 credentials
 credentials.json
 
-# ── 기타 ──
+# 기타 
 node_modules/
 __pycache__/
 .venv/

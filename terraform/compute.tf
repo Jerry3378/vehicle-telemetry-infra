@@ -16,13 +16,17 @@ resource "cloudstack_ssh_keypair" "admin" {
   public_key = var.ssh_public_key
 }
 
+# 학교 Solid Cloud(DKU)는 학생 계정에 affinity group API(listAffinityGroups)를 열어 두지 않아
+# 2026-12-07 첫 apply에서 실패함 → enable_anti_affinity=false(기본값)면 그룹을 만들지 않음.
 resource "cloudstack_affinity_group" "broker" {
+  count       = var.enable_anti_affinity ? 1 : 0
   name        = "${local.name_prefix}-broker-aa"
   description = "brokers on different hosts"
   type        = var.anti_affinity_type
 }
 
 resource "cloudstack_affinity_group" "db" {
+  count       = var.enable_anti_affinity ? 1 : 0
   name        = "${local.name_prefix}-db-aa"
   description = "db primary/replica on different hosts"
   type        = var.anti_affinity_type
@@ -34,13 +38,13 @@ locals {
       tier     = "app"
       host     = 11 + i
       role     = "broker"
-      affinity = cloudstack_affinity_group.broker.name
+      affinity = var.enable_anti_affinity ? cloudstack_affinity_group.broker[0].name : null
     }
   }
 
   dbs = merge(
-    { "db" = { tier = "data", host = 11, role = "db", affinity = cloudstack_affinity_group.db.name } },
-    var.enable_db_replica ? { "db-replica" = { tier = "data", host = 12, role = "db", affinity = cloudstack_affinity_group.db.name } } : {}
+    { "db" = { tier = "data", host = 11, role = "db", affinity = var.enable_anti_affinity ? cloudstack_affinity_group.db[0].name : null } },
+    var.enable_db_replica ? { "db-replica" = { tier = "data", host = 12, role = "db", affinity = var.enable_anti_affinity ? cloudstack_affinity_group.db[0].name : null } } : {}
   )
 
   mgmt = merge(

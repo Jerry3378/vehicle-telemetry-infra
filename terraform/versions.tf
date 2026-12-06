@@ -5,8 +5,11 @@ terraform {
 
   required_providers {
     cloudstack = {
-      source  = "cloudstack/cloudstack"
-      version = "~> 0.7.0"
+      source = "cloudstack/cloudstack"
+      # 강의 자료 기준 0.5.x로 고정 (2026-12-07)
+      #   0.7.0은 학교 계정에서 LB 규칙 생성·삭제 때 crash(panic): LB 규칙 Read가 listAutoScaleVmGroups를 호출하는데
+      #   학생 계정은 이 API가 막혀 있어 nil을 그대로 사용함 (resource_cloudstack_loadbalancer_rule.go:274). ai-log 참고
+      version = "~> 0.5.0"
     }
   }
 

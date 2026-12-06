@@ -210,6 +210,12 @@ variable "enable_loadgen" {
   default     = false
 }
 
+variable "enable_anti_affinity" {
+  description = "affinity group으로 같은 역할 VM을 다른 호스트에 배치할지. 학교 클라우드 학생 계정은 affinity API가 막혀 있어 false"
+  type        = bool
+  default     = false
+}
+
 variable "anti_affinity_type" {
   description = "같은 역할 VM을 다른 호스트에 두는 affinity group 유형. 호스트가 1대라 배치가 실패하면 'non-strict host anti-affinity'"
   type        = string

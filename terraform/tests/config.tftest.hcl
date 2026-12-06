@@ -7,21 +7,26 @@ mock_provider "cloudstack" {}
 variables {
   project_name       = "fleetpulse"
   owner              = "tester"
-  zone               = "zone1"
-  template           = "Ubuntu-22.04"
+  zone               = "DKU"
+  template           = "Ubuntu_24.04"
   ssh_public_key     = "ssh-ed25519 AAAATEST test"
   admin_cidr_blocks  = ["10.8.0.0/16"]
   client_cidr_blocks = ["10.8.0.0/16"]
   db_disk_offering   = "Custom"
   service_offerings = {
-    broker     = "Small Instance"
-    db         = "Medium Instance"
-    monitoring = "Medium Instance"
-    loadgen    = "Small Instance"
+    broker     = "Small"
+    db         = "Medium"
+    monitoring = "Medium"
+    loadgen    = "Small"
   }
 }
 
 run "minimal_profile" {
+  variables {
+    enable_db_replica = false
+    enable_loadgen    = false
+  }
+
   command = apply
 
   assert {
@@ -67,12 +72,12 @@ run "egress_restricted" {
   }
 
   assert {
-    condition     = anytrue([for r in cloudstack_network_acl_ruleset.tier["app"].rule : r.traffic_type == "egress" && r.action == "deny"])
-    error_message = "restrict_egress=true면 app 티어에 egress deny 규칙이 있어야 합니다."
+    condition     = anytrue([for r in cloudstack_network_acl_rule.tier["app"].rule : r.traffic_type == "egress" && contains(r.cidr_list, "10.10.2.0/24")])
+    error_message = "restrict_egress=true면 app 티어 egress는 DB(data 티어) 등 허용 목록만 있어야 합니다."
   }
 
   assert {
-    condition     = !anytrue([for r in cloudstack_network_acl_ruleset.tier["app"].rule : r.traffic_type == "egress" && r.action == "allow" && contains(r.cidr_list, "0.0.0.0/0") && r.protocol == "all"])
+    condition     = !anytrue([for r in cloudstack_network_acl_rule.tier["app"].rule : r.traffic_type == "egress" && r.action == "allow" && contains(r.cidr_list, "0.0.0.0/0") && r.protocol == "all"])
     error_message = "restrict_egress=true인데 app 티어가 인터넷 전체로 열려 있습니다."
   }
 }

@@ -7,8 +7,8 @@ project_name = "fleetpulse" # 실제 회사·서비스명과 겹치지 않게
 environment  = "dev"
 owner        = "your-nickname"
 
-zone     = "zone1"            # 콘솔 > Zones
-template = "Ubuntu-22.04"     # 콘솔 > Images > Templates
+zone     = "DKU"              # 콘솔 > Zones (Solid Cloud는 DKU)
+template = "Ubuntu_24.04"     # 콘솔 > Images > Templates ("추천" 탭)
 ssh_user = "ubuntu"
 ssh_public_key = "ssh-ed25519 AAAA... (공개키만)"
 
@@ -31,10 +31,10 @@ lb_algorithm = "leastconn"
 # ── 프로필 B (권장): 12/5 증설 후 한도 vCPU 24, 메모리 48GiB ──
 #   VM 6대: broker×2 + db + db-replica + monitoring + loadgen (2×6 = vCPU 12, 24GiB, 볼륨 8개)
 service_offerings = {
-  broker     = "Medium Instance" # 2 vCPU / 4GiB 정도 (콘솔의 실제 이름으로)
-  db         = "Medium Instance"
-  monitoring = "Medium Instance"
-  loadgen    = "Medium Instance"
+  broker     = "Medium" # 2 vCPU(0.5GHz) / 4GiB. 부하 한계가 낮으면 "Large"(4 vCPU / 8GiB)
+  db         = "Medium"
+  monitoring = "Medium"
+  loadgen    = "Medium"
 }
 root_disk_size_gb = {} # 템플릿 기본 크기 사용. 줄일 수는 없고 늘릴 때만 숫자 입력
 broker_count      = 2  # S1 개선 측정 때 3
@@ -44,17 +44,18 @@ enable_loadgen    = true
 # ── 프로필 A (최소): 스토리지·볼륨 한도가 부족할 때 ──
 #   VM 4대 (vCPU 6, 12GiB, 볼륨 5개). 시뮬레이터는 본인 PC에서 실행
 # service_offerings = {
-#   broker     = "Small Instance"
-#   db         = "Medium Instance"
-#   monitoring = "Medium Instance"
-#   loadgen    = "Small Instance"
+#   broker     = "Small"
+#   db         = "Medium"
+#   monitoring = "Medium"
+#   loadgen    = "Small"
 # }
 # enable_db_replica = false
 # enable_loadgen    = false
 
-anti_affinity_type = "host anti-affinity" # 배치 실패 시 "non-strict host anti-affinity"
+enable_anti_affinity = false                 # 학교 클라우드 학생 계정은 affinity API 차단(2026-12-07 확인)
+anti_affinity_type   = "host anti-affinity" # enable_anti_affinity = true일 때만 사용
 
-db_disk_offering = "Custom" # 콘솔 > Disk offerings. 고정 크기 offering이면 db_disk_size_gb = null
+db_disk_offering = "Custom" # 콘솔 > Disk offerings (Custom = 크기 직접 지정). "Medium"(20GB 고정)을 쓰면 db_disk_size_gb = null
 db_disk_size_gb  = 10
 
 extra_tags = {

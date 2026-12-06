@@ -90,23 +90,26 @@ resource "cloudstack_network_acl" "tier" {
   vpc_id      = cloudstack_vpc.main.id
 }
 
-resource "cloudstack_network_acl_ruleset" "tier" {
+# provider 0.5.x(강의 자료 기준)의 cloudstack_network_acl_rule 사용.
+#   0.5.x는 규칙 번호(rule_number)·설명을 지정할 수 없고 rule이 집합(set)이라 순서가 보장되지 않습니다.
+#   그래서 "deny" 규칙은 넣지 않습니다(허용 규칙보다 먼저 평가되면 정상 트래픽까지 막힘).
+#   허용 목록에 없는 트래픽은 CloudStack ACL 목록 끝의 기본 거부로 막히는 것에 의존합니다 → S4에서 실제로 확인.
+#   locals의 num 값은 문서·리포트에서 규칙을 가리키는 번호로만 씁니다.
+resource "cloudstack_network_acl_rule" "tier" {
   for_each = toset(local.tiers)
 
   acl_id = cloudstack_network_acl.tier[each.key].id
 
   dynamic "rule" {
-    for_each = local.acl_rules[each.key]
+    for_each = [for r in local.acl_rules[each.key] : r if r.action == "allow"]
     content {
-      rule_number  = rule.value.num
       action       = rule.value.action
       protocol     = rule.value.protocol
       cidr_list    = rule.value.cidrs
-      port         = rule.value.protocol == "tcp" || rule.value.protocol == "udp" ? rule.value.port : null
+      ports        = (rule.value.protocol == "tcp" || rule.value.protocol == "udp") && rule.value.port != null ? [rule.value.port] : null
       icmp_type    = rule.value.protocol == "icmp" ? -1 : null
       icmp_code    = rule.value.protocol == "icmp" ? -1 : null
       traffic_type = rule.value.traffic
-      description  = "${each.key}-${rule.value.traffic}-${rule.value.num}"
     }
   }
 }
