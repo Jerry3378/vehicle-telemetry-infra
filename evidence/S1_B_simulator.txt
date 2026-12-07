@@ -1,0 +1,17 @@
+# S1 B회차 (keepalive 5, leastconn, 브로커 2대) run_id=s1b
+# 부하: loadgen VM -> LB, 차량 1000대, 연결 50, 900초, QoS1
+# 2026-12-07 22:43 KST 시작, 22:48 broker-1 Force stop(시뮬레이터 약 [312s]), 22:54 Start
+
+[ 310s] sent 1002.2/s acked 1003.2/s conn 50/50 puback p50 1.6ms p95     2.8ms unacked 1
+[ 315s] sent 1000.0/s acked  780.2/s conn 50/50 puback p50 1.5ms p95     2.5ms unacked 1100
+[ 320s] sent 1000.0/s acked  500.0/s conn 50/50 puback p50 1.7ms p95     2.6ms unacked 3600
+[ 325s] sent 1000.0/s acked 1085.6/s conn 37/50 puback p50 2.4ms p95  7841.6ms unacked 3172
+[ 330s] sent 1000.0/s acked 1634.4/s conn 50/50 puback p50 2.6ms p95 12424.3ms unacked 0
+[ 335s] sent 1000.0/s acked 1000.0/s conn 50/50 puback p50 1.7ms p95     2.9ms unacked 0
+
+=== 요약 ===
+run_id            : s1b
+보낸 메시지       : 900502
+PUBACK 받은 메시지: 900502 (100.000%)
+평균 처리량       : 1000.0 msg/s
+재접속            : 25회, 최대 6.04s, p95 6.02s

@@ -1,0 +1,21 @@
+# S1 A회차 (keepalive 60, leastconn, 브로커 2대) run_id=s1a2
+# 부하: loadgen VM -> LB, 차량 1000대, 연결 50, 900초, QoS1
+# 2026-12-07 22:19 KST 시작, 22:24 broker-1 Force stop(시뮬레이터 약 [310s]), 22:29 Start([600s])
+# 같은 날 첫 시도(s1a)는 loadgen VM MTU 1500 때문에 재접속 후 전송이 멈춰 무효 (evidence/S1_A1_*)
+
+[ 340s] sent 1000.0/s acked  500.0/s conn 50/50 puback p50     1.6ms p95     2.8ms unacked 15259
+[ 345s] sent 1000.0/s acked  500.0/s conn 50/50 puback p50     1.5ms p95     2.7ms unacked 17759
+[ 350s] sent 1000.0/s acked  500.0/s conn 50/50 puback p50     1.6ms p95     2.8ms unacked 20259
+[ 355s] sent 1000.0/s acked  500.0/s conn 50/50 puback p50     1.7ms p95     3.1ms unacked 22759
+[ 360s] sent 1000.0/s acked  500.0/s conn 50/50 puback p50     1.8ms p95     3.1ms unacked 25259
+[ 365s] sent 1000.0/s acked  500.0/s conn 50/50 puback p50     1.8ms p95     3.1ms unacked 27759
+[ 370s] sent  945.4/s acked 1216.0/s conn 50/50 puback p50 13781.6ms p95 57454.2ms unacked 26406
+[ 375s] sent 1064.2/s acked 6345.4/s conn 50/50 puback p50 24340.1ms p95 57083.8ms unacked 0
+[ 380s] sent 1000.4/s acked 1000.4/s conn 50/50 puback p50     1.2ms p95     2.5ms unacked 0
+
+=== 요약 ===
+run_id            : s1a2
+보낸 메시지       : 900517
+PUBACK 받은 메시지: 900517 (100.000%)
+평균 처리량       : 1000.0 msg/s
+재접속            : 25회, 최대 1.04s, p95 1.03s

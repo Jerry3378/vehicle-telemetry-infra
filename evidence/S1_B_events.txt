@@ -1,0 +1,57 @@
+# S1 B회차(s1b, keepalive 5) 끊김·재접속 기록 (run_s1b_events.csv 중 정상 종료 줄 제외, 중복 기록된 같은 줄은 1번만)
+# 시각은 UTC (KST = +9시간). host 칸의 LB 공인 IP는 <LB_IP>로 가림
+# broker-1 Force stop 약 13:48:32 UTC(22:48 KST, DB 기록 기준) -> 13:48:42에 25개 연결 끊김 감지(Keep alive timeout, 약 10초)
+# -> 12개는 1초 뒤 재접속, 13개는 6초 뒤 재접속(첫 시도가 LB를 거쳐 꺼진 broker-1로 가서 5초 연결 시간 초과 후 재시도한 것으로 보임)
+time,epoch,link,host,event,detail,gap_s
+13:48:42,1796651322.481,0,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.482,3,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.537,17,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.546,20,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.557,34,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.584,16,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.596,27,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.601,25,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.602,35,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.608,23,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.609,39,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.609,32,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.613,49,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.614,30,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.632,13,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.635,11,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.65,47,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.662,48,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.679,2,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.682,8,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.684,6,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.684,15,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.7,33,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.71,26,<LB_IP>,disconnected,Keep alive timeout,
+13:48:42,1796651322.812,42,<LB_IP>,disconnected,Keep alive timeout,
+13:48:43,1796651323.485,3,<LB_IP>,reconnected,1.00s,1.003
+13:48:43,1796651323.55,20,<LB_IP>,reconnected,1.00s,1.004
+13:48:43,1796651323.588,16,<LB_IP>,reconnected,1.00s,1.004
+13:48:43,1796651323.604,25,<LB_IP>,reconnected,1.00s,1.003
+13:48:43,1796651323.62,23,<LB_IP>,reconnected,1.01s,1.012
+13:48:43,1796651323.621,30,<LB_IP>,reconnected,1.01s,1.007
+13:48:43,1796651323.622,32,<LB_IP>,reconnected,1.01s,1.012
+13:48:43,1796651323.653,11,<LB_IP>,reconnected,1.02s,1.018
+13:48:43,1796651323.669,48,<LB_IP>,reconnected,1.01s,1.006
+13:48:43,1796651323.687,15,<LB_IP>,reconnected,1.00s,1.003
+13:48:43,1796651323.688,8,<LB_IP>,reconnected,1.01s,1.007
+13:48:43,1796651323.733,26,<LB_IP>,reconnected,1.02s,1.024
+13:48:48,1796651328.485,0,<LB_IP>,reconnected,6.00s,6.004
+13:48:48,1796651328.543,17,<LB_IP>,reconnected,6.01s,6.005
+13:48:48,1796651328.562,34,<LB_IP>,reconnected,6.01s,6.005
+13:48:48,1796651328.604,27,<LB_IP>,reconnected,6.01s,6.008
+13:48:48,1796651328.606,35,<LB_IP>,reconnected,6.00s,6.004
+13:48:48,1796651328.624,49,<LB_IP>,reconnected,6.01s,6.011
+13:48:48,1796651328.63,39,<LB_IP>,reconnected,6.02s,6.021
+13:48:48,1796651328.642,13,<LB_IP>,disconnected,Unspecified error,
+13:48:48,1796651328.646,13,<LB_IP>,reconnected,6.01s,6.014
+13:48:48,1796651328.659,47,<LB_IP>,reconnected,6.01s,6.009
+13:48:48,1796651328.687,2,<LB_IP>,reconnected,6.01s,6.008
+13:48:48,1796651328.688,6,<LB_IP>,reconnected,6.00s,6.004
+13:48:48,1796651328.709,33,<LB_IP>,disconnected,Keep alive timeout,
+13:48:48,1796651328.738,33,<LB_IP>,reconnected,6.04s,6.037
+13:48:48,1796651328.815,42,<LB_IP>,reconnected,6.00s,6.004

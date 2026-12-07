@@ -1,0 +1,54 @@
+# S1 A회차(s1a2, keepalive 60) 끊김·재접속 기록 (run_s1a2_events.csv 중 정상 종료 줄 제외)
+# 시각은 UTC (KST = +9시간). host 칸의 LB 공인 IP는 <LB_IP>로 가림
+# broker-1 Force stop 약 13:24:00 UTC(22:24 KST) -> 25개 연결이 13:25:01에 한꺼번에 끊김 감지(약 60초) -> 약 1초 뒤 broker-2로 재접속
+time,epoch,link,host,event,detail,gap_s
+13:25:01,1796649901.377,37,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.407,47,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.422,48,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.438,8,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.44,10,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.473,35,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.473,45,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.489,1,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.497,17,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.52,34,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.523,31,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.524,26,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.526,23,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.526,29,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.538,3,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.54,5,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.543,12,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.545,11,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.545,16,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.556,19,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.558,25,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.565,43,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.567,41,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.568,39,<LB_IP>,disconnected,Unspecified error,
+13:25:01,1796649901.569,46,<LB_IP>,disconnected,Unspecified error,
+13:25:02,1796649902.383,37,<LB_IP>,reconnected,1.01s,1.006
+13:25:02,1796649902.436,47,<LB_IP>,reconnected,1.03s,1.029
+13:25:02,1796649902.452,48,<LB_IP>,reconnected,1.03s,1.03
+13:25:02,1796649902.455,10,<LB_IP>,reconnected,1.01s,1.015
+13:25:02,1796649902.479,8,<LB_IP>,reconnected,1.04s,1.041
+13:25:02,1796649902.483,35,<LB_IP>,reconnected,1.01s,1.01
+13:25:02,1796649902.486,45,<LB_IP>,reconnected,1.01s,1.012
+13:25:02,1796649902.495,1,<LB_IP>,reconnected,1.01s,1.006
+13:25:02,1796649902.503,17,<LB_IP>,reconnected,1.01s,1.006
+13:25:02,1796649902.527,34,<LB_IP>,reconnected,1.01s,1.007
+13:25:02,1796649902.532,29,<LB_IP>,reconnected,1.01s,1.005
+13:25:02,1796649902.532,31,<LB_IP>,reconnected,1.01s,1.009
+13:25:02,1796649902.534,23,<LB_IP>,reconnected,1.01s,1.007
+13:25:02,1796649902.535,26,<LB_IP>,reconnected,1.01s,1.011
+13:25:02,1796649902.548,3,<LB_IP>,reconnected,1.01s,1.01
+13:25:02,1796649902.551,5,<LB_IP>,reconnected,1.01s,1.011
+13:25:02,1796649902.556,11,<LB_IP>,reconnected,1.01s,1.011
+13:25:02,1796649902.557,16,<LB_IP>,reconnected,1.01s,1.012
+13:25:02,1796649902.558,12,<LB_IP>,reconnected,1.01s,1.015
+13:25:02,1796649902.567,25,<LB_IP>,reconnected,1.01s,1.009
+13:25:02,1796649902.571,19,<LB_IP>,reconnected,1.02s,1.015
+13:25:02,1796649902.574,43,<LB_IP>,reconnected,1.01s,1.009
+13:25:02,1796649902.575,41,<LB_IP>,reconnected,1.01s,1.008
+13:25:02,1796649902.577,46,<LB_IP>,reconnected,1.01s,1.008
+13:25:02,1796649902.584,39,<LB_IP>,reconnected,1.02s,1.015
