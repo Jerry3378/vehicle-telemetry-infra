@@ -1,0 +1,54 @@
+# Prometheus 경보 규칙 자체 시험 (promtool). 실행:
+#   docker run --rm -v "$PWD":/w -w /w --entrypoint promtool prom/prometheus:v2.55.1 test rules alerts_test.yml
+# BrokerClientsSpike가 (1) 부하 시작, (2) 브로커 1대 장애(S1)에는 울리지 않고 (3) 유출 계정 악용(S4)에는 울리는지 확인합니다.
+# 시계열 값 표기: "axN" = a를 N번 더 반복, "stale" = 브로커가 꺼져 값이 끊김. 15초 간격.
+rule_files:
+  - alerts.yml
+evaluation_interval: 15s
+
+tests:
+  # (1) 수집기 2개만 붙어 있다가 부하 시작(장치 연결 20개 추가) → 울리면 안 됨 (S1 B회차에서 잘못 울린 경우)
+  - interval: 15s
+    input_series:
+      - series: 'mqtt_broker_clients_connected{node="broker-1"}'
+        values: '1x40 11x80'
+      - series: 'mqtt_broker_clients_connected{node="broker-2"}'
+        values: '1x40 11x80'
+    alert_rule_test:
+      - { eval_time: 11m, alertname: BrokerClientsSpike, exp_alerts: [] }
+      - { eval_time: 14m, alertname: BrokerClientsSpike, exp_alerts: [] }
+      - { eval_time: 25m, alertname: BrokerClientsSpike, exp_alerts: [] }
+
+  # (2) S1: 평상 부하 중 broker-1 정지 → 장치가 broker-2로 옮김. 합계는 그대로라 울리면 안 됨
+  - interval: 15s
+    input_series:
+      - series: 'mqtt_broker_clients_connected{node="broker-1"}'
+        values: '11x40 stale _x38 1x40'
+      - series: 'mqtt_broker_clients_connected{node="broker-2"}'
+        values: '11x40 21x80'
+    alert_rule_test:
+      - { eval_time: 11m, alertname: BrokerClientsSpike, exp_alerts: [] }
+      - { eval_time: 21m, alertname: BrokerClientsSpike, exp_alerts: [] }
+      - { eval_time: 25m, alertname: BrokerClientsSpike, exp_alerts: [] }
+
+  # (3) S4: 평상 부하(합계 22) 10분 뒤 유출 계정 클라이언트 20개 접속(합계 42) → 1분 안에 울리고 4분 뒤에도 유지
+  - interval: 15s
+    input_series:
+      - series: 'mqtt_broker_clients_connected{node="broker-1"}'
+        values: '11x40 21x40'
+      - series: 'mqtt_broker_clients_connected{node="broker-2"}'
+        values: '11x40 21x40'
+    alert_rule_test:
+      - { eval_time: 10m, alertname: BrokerClientsSpike, exp_alerts: [] }
+      - eval_time: 11m
+        alertname: BrokerClientsSpike
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: "브로커 접속 수 급증, 지금 42개 (유출 계정 악용 의심, S4)"
+      - eval_time: 14m
+        alertname: BrokerClientsSpike
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: "브로커 접속 수 급증, 지금 42개 (유출 계정 악용 의심, S4)"

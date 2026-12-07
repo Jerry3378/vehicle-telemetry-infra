@@ -1,0 +1,39 @@
+# S4 ③ 비정상 외부 통신: broker-1 → 모의 C2(모니터링 VM 10.10.3.11:8443). 시각은 UTC (KST = UTC+9)
+# 보내는 값은 "DUMMY" 문자열뿐이며 실제 비밀값이 아님
+
+## 대응 전 (restrict_egress = false), 2026-12-07 23:32 KST~
+### broker-1 (fake_exfil.sh)
+14:32:43 SENT   -> 10.10.3.11:8443
+14:32:48 SENT   -> 10.10.3.11:8443
+14:32:53 SENT   -> 10.10.3.11:8443
+14:32:58 SENT   -> 10.10.3.11:8443
+14:33:03 SENT   -> 10.10.3.11:8443
+14:33:08 SENT   -> 10.10.3.11:8443
+
+### 모니터링 VM fake-c2 로그 (5초마다 수신 = 분당 12회 유출 성공)
+fake-c2-1  | DUMMY-EXFIL host=broker-1 t=2026-12-07T14:35:03Z
+fake-c2-1  |  <- received at 2026-12-07T14:35:03Z
+fake-c2-1  | DUMMY-EXFIL host=broker-1 t=2026-12-07T14:35:08Z
+fake-c2-1  |  <- received at 2026-12-07T14:35:08Z
+fake-c2-1  | DUMMY-EXFIL host=broker-1 t=2026-12-07T14:35:13Z
+fake-c2-1  |  <- received at 2026-12-07T14:35:13Z
+fake-c2-1  | DUMMY-EXFIL host=broker-1 t=2026-12-07T14:35:18Z
+fake-c2-1  |  <- received at 2026-12-07T14:35:18Z
+fake-c2-1  | DUMMY-EXFIL host=broker-1 t=2026-12-07T14:35:23Z
+fake-c2-1  |  <- received at 2026-12-07T14:35:23Z
+fake-c2-1  | DUMMY-EXFIL host=broker-1 t=2026-12-07T14:35:28Z
+fake-c2-1  |  <- received at 2026-12-07T14:35:28Z
+
+## 대응 후
+### 1차: restrict_egress = true (허용 규칙만, 23:53 KST apply) → 막히지 않음
+14:53:20 SENT   -> 10.10.3.11:8443
+14:54:26 SENT   -> 10.10.3.11:8443
+# broker-1 인터넷 확인: INTERNET_OPEN (1.1.1.1:443), web 200 (google)
+# 원인: CloudStack ACL은 egress에 기본 거부가 없음. 허용 규칙만 두면 나머지도 그대로 나감
+
+### 2차: egress 전부 거부 규칙 추가(egress_deny, 허용 규칙 뒤에 생성) apply → 차단
+14:57:21 SENT   -> 10.10.3.11:8443
+14:57:26 SENT   -> 10.10.3.11:8443
+14:57:34 FAILED -> 10.10.3.11:8443 (차단됨)
+14:57:42 FAILED -> 10.10.3.11:8443 (차단됨)
+# 차단 시각 23:57:34 KST. 이후 broker-1 → C2 전송 성공 0

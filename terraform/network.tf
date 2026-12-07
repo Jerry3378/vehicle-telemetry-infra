@@ -92,8 +92,8 @@ resource "cloudstack_network_acl" "tier" {
 
 # provider 0.5.x(강의 자료 기준)의 cloudstack_network_acl_rule 사용.
 #   0.5.x는 규칙 번호(rule_number)·설명을 지정할 수 없고 rule이 집합(set)이라 순서가 보장되지 않습니다.
-#   그래서 "deny" 규칙은 넣지 않습니다(허용 규칙보다 먼저 평가되면 정상 트래픽까지 막힘).
-#   허용 목록에 없는 트래픽은 CloudStack ACL 목록 끝의 기본 거부로 막히는 것에 의존합니다 → S4에서 실제로 확인.
+#   그래서 이 리소스에는 "deny" 규칙을 넣지 않습니다(허용 규칙보다 먼저 평가되면 정상 트래픽까지 막힘).
+#   ingress는 목록 끝의 기본 거부로 막히지만, egress는 기본 거부가 없었음(S4 실측) → 아래 egress_deny 리소스.
 #   locals의 num 값은 문서·리포트에서 규칙을 가리키는 번호로만 씁니다.
 resource "cloudstack_network_acl_rule" "tier" {
   for_each = toset(local.tiers)
@@ -112,6 +112,26 @@ resource "cloudstack_network_acl_rule" "tier" {
       traffic_type = rule.value.traffic
     }
   }
+}
+
+# restrict_egress=true 일 때 app·data 티어 egress "전부 거부" 규칙.
+#   12/7 S4 실측: 허용 규칙만 남기면 기본 거부가 egress에는 적용되지 않아 인터넷(1.1.1.1:443, google 200)과
+#   다른 티어로의 유출이 그대로 나갔음. 그래서 거부 규칙을 명시합니다.
+#   0.5.x는 규칙 번호를 지정할 수 없으므로 "별도 리소스 + depends_on"으로 허용 규칙보다 나중에 만들어
+#   CloudStack이 더 큰 번호(= 나중에 평가)를 붙이게 합니다.
+resource "cloudstack_network_acl_rule" "egress_deny" {
+  for_each = var.restrict_egress ? toset(["app", "data"]) : toset([])
+
+  acl_id = cloudstack_network_acl.tier[each.key].id
+
+  rule {
+    action       = "deny"
+    protocol     = "all"
+    cidr_list    = ["0.0.0.0/0"]
+    traffic_type = "egress"
+  }
+
+  depends_on = [cloudstack_network_acl_rule.tier]
 }
 
 resource "cloudstack_network" "tier" {

@@ -1,0 +1,22 @@
+# S4 ⑤ 차단 1: 장치 비밀번호 교체 (2026-12-07, KST). 새 비밀번호는 출력하지 않음
+$ bash scripts/rotate-mqtt-password.sh
+[23:46:07] config/.env 의 DEVICE_PASS 교체 (이전 값은 config/.env.bak.1796654767, 확인 후 삭제)
+ Container broker-mosquitto-1  Recreate
+ Container broker-mosquitto-1  Recreated
+ Container broker-mosquitto-1  Starting
+ Container broker-mosquitto-1  Started
+[23:46:09] broker-1 적용
+ Container broker-mosquitto-1  Recreate
+ Container broker-mosquitto-1  Recreated
+ Container broker-mosquitto-1  Starting
+ Container broker-mosquitto-1  Started
+[23:46:11] broker-2 적용
+완료: 4초. 정상 시뮬레이터는 새 비밀번호로 다시 실행하세요 (export MQTT_PASS=… 는 config/.env 참고).
+
+# 유출 비밀번호를 쓰는 공격자(s4evil2) 창: 교체 직후 접속 0개, 재접속 계속 거절
+[ 100s] sent  50.0/s  acked  50.0/s  conn 20/20  unacked 4
+[ 105s] sent  50.0/s  acked  30.4/s  conn 0/20   unacked 102
+[ 110s] sent  50.0/s  acked   0.0/s  conn 0/20   unacked 352
+
+# 참고: 첫 실행은 스크립트 버그로 아무 출력 없이 멈춤
+#  (tr | head 에서 tr이 SIGPIPE로 끝나 set -o pipefail 이 실패로 처리) → || true 추가 후 재실행

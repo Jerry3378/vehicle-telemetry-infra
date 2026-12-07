@@ -1,0 +1,15 @@
+# S4 ④ 탐지: 브로커 로그의 낯선 client id (시각 UTC, KST = UTC+9). 수집기 접속 줄은 제외
+# 정상 장치는 sim-s4ok-N, 유출 계정 악용은 sim-s4evil-N (같은 device 계정)
+# 출발지 10.10.1.1 = VPC 가상 라우터(LB). LB가 원래 출발지 IP를 감춰서 IP로는 구분 불가 → client id로 구분
+== broker-1 (10.10.1.11)
+(악용 접속 없음: leastconn LB가 20개를 모두 broker-2로 보냄)
+== broker-2 (10.10.1.12)
+2026-12-07T14:20:27: New client connected from 10.10.1.1:38556 as sim-s4evil-12 (p2, c1, k5, u'device').
+2026-12-07T14:20:27: New client connected from 10.10.1.1:38558 as sim-s4evil-13 (p2, c1, k5, u'device').
+2026-12-07T14:20:27: New client connected from 10.10.1.1:38524 as sim-s4evil-6 (p2, c1, k5, u'device').
+2026-12-07T14:20:27: New client connected from 10.10.1.1:38552 as sim-s4evil-7 (p2, c1, k5, u'device').
+2026-12-07T14:33:13: New client connected from 10.10.1.1:54744 as sim-s4evil-1 (p2, c1, k5, u'device').
+2026-12-07T14:33:13: New client connected from 10.10.1.1:54758 as sim-s4evil-5 (p2, c1, k5, u'device').
+2026-12-07T14:33:13: New client connected from 10.10.1.1:54748 as sim-s4evil-0 (p2, c1, k5, u'device').
+2026-12-07T14:33:14: New client connected from 10.10.1.1:54772 as sim-s4evil-7 (p2, c1, k5, u'device').
+(마지막 8줄만 표시. 14:33 재접속은 악용 클라이언트가 한 번 끊겼다가 다시 붙은 것)

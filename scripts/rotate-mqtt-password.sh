@@ -7,7 +7,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source config/inventory.env
 start=$(date +%s)
-new=$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24)
+# tr은 head가 끝나면 SIGPIPE로 끝나므로(pipefail에서 실패로 처리돼 스크립트가 조용히 멈춤) || true
+new=$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom 2>/dev/null | head -c 24 || true)
+[ ${#new} -eq 24 ] || { echo "새 비밀번호 생성 실패"; exit 1; }
 cp config/.env config/.env.bak.$start && chmod 600 config/.env.bak.$start
 sed -i.tmp "s/^DEVICE_PASS=.*/DEVICE_PASS=$new/" config/.env && rm -f config/.env.tmp
 echo "[$(date +%T)] config/.env 의 DEVICE_PASS 교체 (이전 값은 config/.env.bak.$start, 확인 후 삭제)"

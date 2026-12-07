@@ -1,0 +1,10 @@
+# S4 ④ 탐지: BrokerClientsSpike 경보 기록 (Prometheus ALERTS 시계열, 2026-12-07)
+# 유출 계정 접속 23:20, 브로커 접속 합계 22 → 42 at 23:21:00 KST
+# 시각 변환: 1796653245 = 14:20:45Z = 23:20:45 KST
+pending : 23:20:45, 23:21:00 KST
+firing  : 23:21:15, 23:21:30, 23:21:45 KST  (악용 시작 후 약 1분에 탐지)
+# 그 뒤 꺼짐: 당시 식은 기준선을 "1분 전까지 5분"으로 잡아 늘어난 값(42)이 1분 뒤 기준선에 들어감.
+# 사람이 23:22에 경보 화면을 봤을 때 이미 inactive → 기준선 offset 을 5m 으로 늘려 약 5분 유지되게 고침.
+
+원본 응답:
+{"status":"success","data":{"resultType":"matrix","result":[{"metric":{"__name__":"ALERTS","alertname":"BrokerClientsSpike","alertstate":"firing","severity":"warning"},"values":[[1796653275,"1"],[1796653290,"1"],[1796653305,"1"]]},{"metric":{"__name__":"ALERTS","alertname":"BrokerClientsSpike","alertstate":"pending","severity":"warning"},"values":[[1796653245,"1"],[1796653260,"1"]]}]}}

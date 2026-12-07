@@ -1,0 +1,158 @@
+cloudstack_vpc.main: Refreshing state... [id=9fef712c-9bdd-4452-a73f-0d66ca2231c3]
+cloudstack_ssh_keypair.admin: Refreshing state... [id=fleetpulse-dev-admin]
+cloudstack_ipaddress.mgmt: Refreshing state... [id=9785d57d-771a-4400-ba38-654897bd6adf]
+cloudstack_ipaddress.lb: Refreshing state... [id=da9a495c-7cd7-48c0-8644-d71ad73d4948]
+cloudstack_network_acl.tier["mgmt"]: Refreshing state... [id=3105ea6c-964f-4c83-a2c0-f356a688c6d5]
+cloudstack_network_acl.tier["app"]: Refreshing state... [id=8053891e-f297-4217-83a2-8dfed6d75eb1]
+cloudstack_network_acl.tier["data"]: Refreshing state... [id=a4e4db01-fb41-41a6-a0b2-237b226f8a80]
+cloudstack_network.tier["data"]: Refreshing state... [id=075a038a-f05c-42b2-9f36-94764cfb89ed]
+cloudstack_network.tier["mgmt"]: Refreshing state... [id=d0f988ff-296d-4b34-8e4f-b15192351984]
+cloudstack_network.tier["app"]: Refreshing state... [id=116e0ef6-3ef4-43d7-9e9a-15c776c7f414]
+cloudstack_network_acl_rule.tier["mgmt"]: Refreshing state... [id=3105ea6c-964f-4c83-a2c0-f356a688c6d5]
+cloudstack_network_acl_rule.tier["data"]: Refreshing state... [id=a4e4db01-fb41-41a6-a0b2-237b226f8a80]
+cloudstack_network_acl_rule.tier["app"]: Refreshing state... [id=8053891e-f297-4217-83a2-8dfed6d75eb1]
+cloudstack_instance.vm["broker-2"]: Refreshing state... [id=4486c91f-d666-43e5-b118-3b8e5febe603]
+cloudstack_instance.vm["db"]: Refreshing state... [id=0256c270-c34a-4e4e-b04e-c4689d1def0d]
+cloudstack_instance.vm["loadgen"]: Refreshing state... [id=14b07db5-e862-4fd4-a1c7-ac2ac39e42fb]
+cloudstack_instance.vm["broker-1"]: Refreshing state... [id=b5360dec-ddf0-4833-be6a-889a0a3b1da3]
+cloudstack_instance.vm["db-replica"]: Refreshing state... [id=eb55a676-35e2-47e6-a888-90d8c042ccc1]
+cloudstack_instance.vm["monitoring"]: Refreshing state... [id=9f3628bb-5e08-407f-9091-14f294b11098]
+cloudstack_loadbalancer_rule.broker["api"]: Refreshing state... [id=87d051a1-e9d2-4e9d-9f69-8dc2242ba9c4]
+cloudstack_disk.db_data["db"]: Refreshing state... [id=7ec4a81e-04b4-40d3-90af-29bec0303927]
+cloudstack_disk.db_data["db-replica"]: Refreshing state... [id=8a0ee7a1-73a8-4ef4-8e64-13afafdf2425]
+cloudstack_loadbalancer_rule.broker["mqtt"]: Refreshing state... [id=00d30ecb-c0ef-4a64-92aa-7e3ea3808cfb]
+cloudstack_port_forward.mgmt: Refreshing state... [id=9785d57d-771a-4400-ba38-654897bd6adf]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # cloudstack_network_acl_rule.tier["app"] will be updated in-place
+  ~ resource "cloudstack_network_acl_rule" "tier" {
+        id          = "8053891e-f297-4217-83a2-8dfed6d75eb1"
+        # (3 unchanged attributes hidden)
+
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "0.0.0.0/0",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [] -> null
+          - protocol     = "all" -> null
+          - traffic_type = "egress" -> null
+          - uuids        = {
+              - "all" = "ed3478a1-c246-4456-8f96-b9ec3408f822"
+            } -> null
+        }
+      + rule {
+          + action       = "allow"
+          + cidr_list    = [
+              + "0.0.0.0/0",
+            ]
+          + icmp_code    = (known after apply)
+          + icmp_type    = (known after apply)
+          + ports        = [
+              + "123",
+            ]
+          + protocol     = "udp"
+          + traffic_type = "egress"
+          + uuids        = (known after apply)
+        }
+      + rule {
+          + action       = "allow"
+          + cidr_list    = [
+              + "0.0.0.0/0",
+            ]
+          + icmp_code    = (known after apply)
+          + icmp_type    = (known after apply)
+          + ports        = [
+              + "53",
+            ]
+          + protocol     = "udp"
+          + traffic_type = "egress"
+          + uuids        = (known after apply)
+        }
+      + rule {
+          + action       = "allow"
+          + cidr_list    = [
+              + "10.10.2.0/24",
+            ]
+          + icmp_code    = (known after apply)
+          + icmp_type    = (known after apply)
+          + ports        = [
+              + "5432",
+            ]
+          + protocol     = "tcp"
+          + traffic_type = "egress"
+          + uuids        = (known after apply)
+        }
+
+        # (7 unchanged blocks hidden)
+    }
+
+  # cloudstack_network_acl_rule.tier["data"] will be updated in-place
+  ~ resource "cloudstack_network_acl_rule" "tier" {
+        id          = "a4e4db01-fb41-41a6-a0b2-237b226f8a80"
+        # (3 unchanged attributes hidden)
+
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "0.0.0.0/0",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [] -> null
+          - protocol     = "all" -> null
+          - traffic_type = "egress" -> null
+          - uuids        = {
+              - "all" = "e104137c-0320-4402-93b3-a519dfe17199"
+            } -> null
+        }
+      + rule {
+          + action       = "allow"
+          + cidr_list    = [
+              + "0.0.0.0/0",
+            ]
+          + icmp_code    = (known after apply)
+          + icmp_type    = (known after apply)
+          + ports        = [
+              + "123",
+            ]
+          + protocol     = "udp"
+          + traffic_type = "egress"
+          + uuids        = (known after apply)
+        }
+      + rule {
+          + action       = "allow"
+          + cidr_list    = [
+              + "0.0.0.0/0",
+            ]
+          + icmp_code    = (known after apply)
+          + icmp_type    = (known after apply)
+          + ports        = [
+              + "53",
+            ]
+          + protocol     = "udp"
+          + traffic_type = "egress"
+          + uuids        = (known after apply)
+        }
+
+        # (5 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 2 to change, 0 to destroy.
+
+Changes to Outputs:
+  ~ egress_mode    = "open" -> "restricted"
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: s4.plan
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "s4.plan"

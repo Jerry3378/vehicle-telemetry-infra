@@ -80,6 +80,11 @@ run "egress_restricted" {
     condition     = !anytrue([for r in cloudstack_network_acl_rule.tier["app"].rule : r.traffic_type == "egress" && r.action == "allow" && contains(r.cidr_list, "0.0.0.0/0") && r.protocol == "all"])
     error_message = "restrict_egress=true인데 app 티어가 인터넷 전체로 열려 있습니다."
   }
+
+  assert {
+    condition     = length(cloudstack_network_acl_rule.egress_deny) == 2 && alltrue([for k, v in cloudstack_network_acl_rule.egress_deny : anytrue([for r in v.rule : r.action == "deny" && r.traffic_type == "egress"])])
+    error_message = "restrict_egress=true면 app·data 티어에 egress 전부 거부 규칙이 있어야 합니다(egress에는 기본 거부가 없음, S4 실측)."
+  }
 }
 
 run "reject_open_admin" {
