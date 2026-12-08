@@ -91,22 +91,36 @@
 
 ### 2.1 전체 구성도
 
-```
- 차량(시뮬레이터) --MQTT 1883, API 8080--> [LB 공인 IP]
- 관리자(VPN)      --SSH 22, Grafana 3000--> [관리 공인 IP]
-                              |
-                 VPC 가상 라우터 (LB leastconn, 포트포워딩, NAT, Network ACL)
-                              |
-  +-- app 티어 10.10.1.0/24 ---------------+   +-- data 티어 10.10.2.0/24 ---------+
-  | broker-1 10.10.1.11                    |   | db 10.10.2.11                     |
-  |   Mosquitto + collector + node-exporter|-->|   PostgreSQL 16 + 5분 백업        |
-  | broker-2 10.10.1.12                    |   |   데이터 디스크 10GB              |
-  |   Mosquitto + collector + node-exporter|-->| db-replica 10.10.2.12             |
-  +----------------------------------------+   |   스트리밍 복제                   |
-                                               +-----------------------------------+
-  +-- mgmt 티어 10.10.3.0/24 ------------------------------------------------------+
-  | monitoring 10.10.3.11: Prometheus, Grafana, 배스천 | loadgen 10.10.3.12: 시뮬레이터 |
-  +--------------------------------------------------------------------------------+
+```mermaid
+flowchart TB
+    dev["차량 1,000대<br/>(시뮬레이터)"]
+    adm["관리자<br/>(학교 VPN)"]
+    subgraph VR["VPC 가상 라우터"]
+        lbip["LB 공인 IP<br/>1883 MQTT, 8080 API<br/>leastconn"]
+        mgip["관리 공인 IP<br/>22 SSH, 3000 Grafana"]
+    end
+    subgraph APP["app 티어 10.10.1.0/24"]
+        b1["broker-1 10.10.1.11<br/>Mosquitto + 수집기"]
+        b2["broker-2 10.10.1.12<br/>Mosquitto + 수집기"]
+    end
+    subgraph DATA["data 티어 10.10.2.0/24"]
+        db[("db 10.10.2.11<br/>PostgreSQL 16<br/>5분 백업, 데이터 디스크 10GB")]
+        rep[("db-replica 10.10.2.12<br/>스트리밍 복제")]
+    end
+    subgraph MGMT["mgmt 티어 10.10.3.0/24"]
+        mon["monitoring 10.10.3.11<br/>Prometheus, Grafana, 배스천"]
+        lg["loadgen 10.10.3.12<br/>부하 발생기"]
+    end
+    dev --> lbip
+    lg --> lbip
+    lbip --> b1
+    lbip --> b2
+    adm --> mgip --> mon
+    b1 -- "5432" --> db
+    b2 -- "5432" --> db
+    db -. "복제" .-> rep
+    mon -. "지표 수집, SSH" .-> APP
+    mon -. "지표 수집, SSH" .-> DATA
 ```
 
 ![VM 6대 실행 화면](../evidence/2.1_console_instances.png)
@@ -171,12 +185,26 @@ Prometheus(9090)는 밖에 열지 않고 SSH 터널로만 봤다. 학교 VPN은 
 
 ### 3.1 요청 처리 흐름
 
-```
-[차량] --QoS1 publish vehicles/<id>/telemetry--> [LB:1883] --leastconn--> [Mosquitto]
-   계정, 토픽 ACL 확인 후 PUBACK
-[Mosquitto] --구독--> [수집기 대기열] --200ms 또는 500건 배치 INSERT--> [PostgreSQL]
-   저장 시각 - 측정 시각 = 수집 지연 지표 (Prometheus)
-[관제 화면] --GET /api/vehicles/<id>/latest--> [LB:8080] --> [수집기 API] --> [PostgreSQL 최신 1건]
+```mermaid
+sequenceDiagram
+    participant V as 차량(시뮬레이터)
+    participant L as LB (가상 라우터)
+    participant M as Mosquitto
+    participant C as 수집기
+    participant D as PostgreSQL
+    participant U as 관제 화면
+    V->>L: publish vehicles/id/telemetry (QoS1)
+    L->>M: 연결 수가 적은 브로커로 전달 (leastconn)
+    M->>M: 계정, 토픽 ACL 확인
+    M-->>V: PUBACK
+    M->>C: 구독으로 전달
+    C->>C: 대기열에 모음 (200ms 또는 500건)
+    C->>D: 배치 INSERT (중복 무시)
+    C->>C: 저장 시각 - 측정 시각 = 수집 지연 지표
+    U->>L: GET /api/vehicles/id/latest
+    L->>C: 수집기 API (8080)
+    C->>D: 최신 1건 조회
+    D-->>U: 차량 최신 상태 JSON
 ```
 
 1. 차량(시뮬레이터)이 `vehicles/<id>/telemetry` 토픽으로 JSON을 QoS1로 보낸다.
@@ -187,24 +215,28 @@ Prometheus(9090)는 밖에 열지 않고 SSH 터널로만 봤다. 학교 VPN은 
 
 ### 3.2 배포 흐름
 
-```
-git push --> GitHub Actions (fmt, validate, terraform test, tflint, checkov, conftest verify, gitleaks)
-         --> VPN에 연결한 내 PC에서 terraform plan 확인 --> terraform apply (사람이 직접)
-         --> terraform output deploy_env > config/inventory.env
-         --> scripts/deploy.sh all (VM별 Docker Compose 기동, MTU 1400 설정)
-         --> scripts/deploy.sh check (헬스 확인)
+```mermaid
+flowchart TB
+    A["git push"] --> B["GitHub Actions<br/>fmt, validate, terraform test<br/>tflint, checkov, conftest, gitleaks"]
+    B -->|통과| C["내 PC (VPN)<br/>terraform plan 확인"]
+    B -->|실패| X["고친 뒤 다시 push"]
+    C --> D["terraform apply<br/>(사람이 직접)"]
+    D --> E["terraform output<br/>config/inventory.env"]
+    E --> F["deploy.sh all<br/>VM별 Docker Compose, MTU 1400"]
+    F --> G["deploy.sh check<br/>헬스 확인"]
 ```
 
 CI는 학교 VPN 밖에서 돌기 때문에 plan과 apply는 하지 않고 정적 검사만 자동화했다. apply와 destroy는 내가 plan을 확인한 뒤 직접 실행했다.
 
 ### 3.3 시나리오 대응 흐름
 
-```
-탐지: Prometheus 경보(CollectorDown, BrokerClientsSpike 등) 또는 CI gitleaks
-판단: Grafana로 영향 범위 확인, 브로커 로그와 detect.sh로 원인 확인
-조치: VM 재시작 / 비밀번호 교체 스크립트 / Terraform으로 ACL 변경 (plan 확인 후 apply)
-확인: 시뮬레이터 요약, check_loss.sql로 유실과 지연 확인
-기록: 타임라인과 포스트모템 (scenarios/)
+```mermaid
+flowchart LR
+    T["탐지<br/>Prometheus 경보<br/>CI gitleaks"] --> J["판단<br/>Grafana 영향 범위<br/>브로커 로그, detect.sh"]
+    J --> A["조치<br/>VM 재시작<br/>비밀번호 교체<br/>Terraform ACL 변경"]
+    A --> K["확인<br/>시뮬레이터 요약<br/>check_loss.sql"]
+    K -->|"목표 미달"| A
+    K --> R["기록<br/>타임라인, 포스트모템"]
 ```
 
 ---
