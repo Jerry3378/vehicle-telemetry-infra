@@ -64,3 +64,6 @@ CLAUDE.local.md
 
 # 제출용 압축 파일
 *.zip
+
+# 정책 차단 시험용 plan 출력 (공인 IP, 자원 ID 포함)
+terraform/bad.json
